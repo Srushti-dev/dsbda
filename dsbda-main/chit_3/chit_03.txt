@@ -1,0 +1,168 @@
+1. jps
+- output:
+1173 ResourceManager
+741 DataNode
+1913 NameNode
+939 SecondaryNameNode
+1324 NodeManager
+4687 Jps
+
+2. nano flights.csv
+- paste :
+
+1001,2008-01-01,AA,JFK,LAX,10,5
+1002,2008-01-02,DL,ATL,ORD,20,15
+1003,2008-01-03,UA,SFO,JFK,5,0
+1004,2008-01-04,AI,DEL,BOM,30,25
+1005,2008-01-05,6E,BLR,HYD,0,-5
+
+** Save file
+👉 Press:
+CTRL + X → Y → Enter
+
+3.nano external_airport.txt
+
+JFK,John F Kennedy Airport,New York,NY
+LAX,Los Angeles Airport,Los Angeles,CA
+ATL,Atlanta Airport,Atlanta,GA
+ORD,Chicago O Hare Airport,Chicago,IL
+SFO,San Francisco Airport,San Francisco,CA
+DEL,Delhi Airport,Delhi,DL
+BOM,Mumbai Airport,Mumbai,MH
+BLR,Bangalore Airport,Bangalore,KA
+HYD,Hyderabad Airport,Hyderabad,TS
+
+** Save file
+👉 Press:
+CTRL + X → Y → Enter
+
+4.UPLOAD TO HDFS
+
+hdfs dfs -mkdir -p /input
+
+hdfs dfs -put flights.csv /input
+
+hdfs dfs -mkdir -p /user/cloudera/external_airports
+
+hdfs dfs -put external_airport.txt /user/cloudera/external_airports
+
+5.CASE 2 — IF DATASET IS PROVIDED:
+
+Skip:
+nano flights.csv
+nano external_airport.txt
+
+✅ Do this:
+hdfs dfs -put given_flights.csv /input
+hdfs dfs -put given_airports.txt /user/cloudera/external_airports
+
+👉 If filename is different → change in LOAD:
+LOAD DATA INPATH '/input/given_flights.csv'
+INTO TABLE flights;
+
+👉 REST EVERYTHING SAME ✅
+
+6. hive code:
+-- Open Hive
+hive
+
+-- A. Create + Drop + Use DB
+CREATE DATABASE IF NOT EXISTS flight_db;
+USE flight_db;
+
+DROP TABLE IF EXISTS flights;
+
+-- A. Create Internal Table
+CREATE TABLE flights (
+    flight_id INT,
+    flight_date STRING,
+    carrier STRING,
+    origin STRING,
+    destination STRING,
+    dep_delay INT,
+    arr_delay INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+
+-- C. Load Data
+LOAD DATA INPATH '/input/flights.csv'
+INTO TABLE flights;
+
+-- C. Insert new value
+INSERT INTO flights VALUES (1006,'2008-01-06','AA','LAX','JFK',15,10);
+
+-- A. Alter Table
+ALTER TABLE flights ADD COLUMNS (flight_duration INT);
+
+-- B. Create External Table
+CREATE EXTERNAL TABLE external_airports (
+    airport_code STRING,
+    airport_name STRING,
+    city STRING,
+    state STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+LOCATION '/user/cloudera/external_airports';
+
+-- C. Join
+SELECT f.flight_id, a.airport_name
+FROM flights f
+JOIN external_airports a
+ON f.origin = a.airport_code;
+
+-- D. Index on FLIGHTS (Corrected)
+CREATE INDEX idx_flight
+ON TABLE flights (origin)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+ALTER INDEX idx_flight ON flights REBUILD;
+
+-- E. Final Query
+SELECT flight_date, AVG(dep_delay) AS avg_delay
+FROM flights
+WHERE flight_date LIKE '2008%'
+GROUP BY flight_date;
+
+
+7. chit_08- vizualization
+
+8.create:
+nano visual.py
+
+paste:
+
+import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("flights.csv", header=None)
+df.columns = ['flight_id','date','carrier','origin','destination','dep_delay','arr_delay']
+
+plt.plot(df['dep_delay'], df['arr_delay'])
+plt.savefig("line.png")
+
+sns.barplot(x='origin', y='dep_delay', data=df)
+plt.savefig("bar.png")
+
+sns.heatmap(df[['dep_delay','arr_delay']].corr(), annot=True)
+plt.savefig("heatmap.png")
+
+** Save file
+👉 Press:
+CTRL + X → Y → Enter
+
+9.run:
+python3 visual.py
+
+10.explorer.exe .
+It opened your current folder in Windows File Explorer.
+In that window, you should see files like:
+
+line.png
+bar.png
+heatmap.png

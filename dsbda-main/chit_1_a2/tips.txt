@@ -1,0 +1,66 @@
+#to start hadoop
+start-dfs.sh
+start-yarn.sh
+
+
+# Compile
+javac -classpath `hadoop classpath` -d . IPCount.java
+
+# Create jar
+jar -cvf ipcount.jar process/
+
+# Upload input
+hadoop fs -put Process.txt input/
+
+# Run job
+hadoop jar ipcount.jar process.IPCount input output
+
+# View output
+hadoop fs -cat output/part-r-00000
+
+
+1.  **Create the input directory in HDFS:**
+    
+    hadoop fs -mkdir -p input
+    
+
+2.  **Upload your local file again:**
+    
+    hadoop fs -put Process.txt input/
+    
+
+3.  **Run your Hadoop job:**
+    
+    hadoop jar ipcount.jar process.IPCount input output
+    
+
+#To see the actual results (the counts), run this command:
+
+hadoop fs -cat output/part-r-00000
+
+
+
+#TO STOP HADOOP
+stop-dfs.sh
+stop-yarn.sh
+
+
+# --- HIVE SETUP ---
+
+# 1. Initialize the Metastore (Only do this once)
+# If you get an error, make sure Hadoop is running
+schematool -dbType derby -initSchema
+
+# 2. Start Hive CLI
+hive
+
+# --- HIVE BASIC COMMANDS ---
+
+# Show databases
+# show databases;
+
+# Create a table
+# create table test(id int, name string);
+
+# Show tables
+# show tables;

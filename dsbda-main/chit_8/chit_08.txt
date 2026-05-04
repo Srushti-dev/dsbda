@@ -1,0 +1,191 @@
+1. jps
+2. nano forest.csv
+paste:
+
+temp,humidity,wind,area
+32,45,6,12
+36,35,7,22
+30,55,5,8
+34,40,8,28
+33,50,6,15
+
+3.Upload to HDFS
+hdfs dfs -mkdir -p /forest
+hdfs dfs -put forest.csv /forest
+
+check:
+hdfs dfs -ls /forest
+
+4.nano mapper.py
+paste:
+
+import sys
+
+for line in sys.stdin:
+    line = line.strip()
+    
+    # skip header
+    if line.startswith("temp"):
+        continue
+    
+    temp, humidity, wind, area = line.split(",")
+    
+    # output key-value
+    print(f"{temp}\t{area}")
+
+5.nano reducer.py
+
+paste:
+import sys
+
+current_temp = None
+total = 0
+count = 0
+
+for line in sys.stdin:
+    temp, area = line.strip().split("\t")
+    area = float(area)
+
+    if current_temp == temp:
+        total += area
+        count += 1
+    else:
+        if current_temp:
+            print(current_temp, total/count)
+        current_temp = temp
+        total = area
+        count = 1
+
+# last output
+if current_temp:
+    print(current_temp, total/count)
+
+6.Run MapReduce:
+hdfs dfs -cat /forest/forest.csv | python3 mapper.py | sort | python3 reducer.py
+    
+** 
+PART B — HIVE
+
+hive
+
+1.Create Table
+
+CREATE TABLE forest (
+temp INT,
+humidity INT,
+wind INT,
+area FLOAT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+
+2.Load Data
+
+LOAD DATA INPATH '/forest/forest.csv'
+INTO TABLE forest;
+
+3.Query (Data Mining)
+SELECT temp, AVG(area)
+FROM forest
+GROUP BY temp;
+
+##Data Visualatization
+
+
+Step 1: Install required libraries
+For Ubuntu 24.04 / externally managed environment
+sudo apt update
+sudo apt install python3-pandas python3-matplotlib python3-seaborn
+Alternative using virtual environment
+cd ~
+python3 -m venv myenv
+source myenv/bin/activate
+pip install pandas matplotlib seaborn
+Step 2: Create dataset file
+nano forest.csv
+
+Paste this data:
+
+temp,humidity,wind,area
+32,45,6,12
+36,35,7,22
+30,55,5,8
+34,40,8,28
+33,50,6,15
+32,48,5,18
+36,38,6,25
+
+Save the file:
+
+Ctrl + O → Enter → Ctrl + X
+Step 3: Create Python visualization file
+nano visualize.py
+
+Paste this code:
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Read dataset
+df = pd.read_csv("forest.csv")
+
+# Display original data
+print("Forest Fire Dataset:")
+print(df)
+
+# Calculate average burned area by temperature
+avg_area = df.groupby("temp")["area"].mean().reset_index()
+
+print("\nAverage Burned Area by Temperature:")
+print(avg_area)
+
+# 1. Bar Plot
+plt.figure(figsize=(8, 5))
+sns.barplot(data=avg_area, x="temp", y="area")
+plt.title("Average Burned Area by Temperature")
+plt.xlabel("Temperature")
+plt.ylabel("Average Burned Area")
+plt.show()
+
+# 2. Scatter Plot
+plt.figure(figsize=(8, 5))
+sns.scatterplot(data=df, x="temp", y="area")
+plt.title("Temperature vs Burned Area")
+plt.xlabel("Temperature")
+plt.ylabel("Burned Area")
+plt.show()
+
+# 3. Line Plot
+plt.figure(figsize=(8, 5))
+sns.lineplot(data=avg_area, x="temp", y="area", marker="o")
+plt.title("Temperature-wise Average Burned Area")
+plt.xlabel("Temperature")
+plt.ylabel("Average Burned Area")
+plt.show()
+
+# 4. Heatmap
+plt.figure(figsize=(8, 5))
+sns.heatmap(df.corr(), annot=True, cmap="YlGnBu")
+plt.title("Correlation Heatmap of Forest Fire Dataset")
+plt.show()
+Step 4: Run the program
+python3 visualize.py
+
+If you are using virtual environment:
+
+source ~/myenv/bin/activate
+python3 visualize.py
+Expected Output
+
+The program will display:
+
+Forest Fire Dataset:
+   temp  humidity  wind  area
+0    32        45     6    12
+1    36        35     7    22
+2    30        55     5     8
+3    34        40     8    28
+4    33        50     6    15
+5    32        48     5    18
+6    36        38     6    25

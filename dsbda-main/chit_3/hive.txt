@@ -1,0 +1,81 @@
+-- Start Hadoop services (run in terminal, not Hive shell)
+start-dfs.sh
+start-yarn.sh
+
+-- Check Hive location
+which hive
+
+-- Go to Hive bin (optional)
+cd /usr/local/hive/bin
+
+-- Open Hive shell
+hive
+
+-- Show databases
+SHOW DATABASES;
+
+-- Create and use database
+CREATE DATABASE flights_info;
+USE flights_info;
+
+-- 1) Create, Insert & Select
+CREATE TABLE flights (
+    flight_id INT,
+    flight_date STRING,
+    carrier STRING,
+    origin STRING,
+    destination STRING,
+    dep_delay INT,
+    arr_delay INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+INSERT INTO TABLE flights VALUES
+(1001, '2008-01-01', 'AA', 'JFK', 'LAX', 10, 5);
+
+SELECT * FROM flights;
+
+-- 2) Alter Table
+ALTER TABLE flights ADD COLUMNS (flight_duration INT);
+
+-- 3) External Table
+CREATE EXTERNAL TABLE IF NOT EXISTS external_airports (
+    airport_code STRING,
+    airport_name STRING,
+    city STRING,
+    state STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+INSERT INTO TABLE external_airports VALUES
+('CSTM', 'shivaji maharaj', 'mumbai', 'MH');
+
+SELECT * FROM external_airports;
+
+LOAD DATA LOCAL INPATH '/home/pl/Desktop/external_airport.txt'
+INTO TABLE external_airports;
+
+SELECT * FROM external_airports;
+
+-- 4) Join
+SELECT f.flight_id, a.airport_name
+FROM flights f
+JOIN external_airports a
+ON f.origin = a.airport_code;
+
+-- 5) Average operation
+SELECT AVG(dep_delay) AS avg_departure_delay
+FROM flights;
+
+-- 6) Indexing
+CREATE INDEX idx_airport_code
+ON TABLE external_airports (airport_code)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+ALTER INDEX idx_airport_code
+ON external_airports REBUILD;

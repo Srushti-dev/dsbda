@@ -1,0 +1,57 @@
+✅ 1D (Linear)
+Race → Color
+Number of Records → Rows
+Chart → Bar
+✅ 2D (Planar)
+Occupation → Columns
+Age → Rows
+Income → Color
+✅ 3D (Volumetric)
+Occupation + Marital Status → Columns
+Age → Rows
+Race → Color
+✅ Temporal
+Occupation → Columns
+Hours-per-week → Rows
+Chart → Line/Bar
+✅ Multidimensional
+Age → Columns
+Hours-per-week → Rows
+Capital Gain → Size
+Income → Color
+Gender → Shape
+✅ Tree Map
+Show Me → Treemap
+Occupation → Label
+Age → Size
+Income → Color
+✅ Network
+Line X → Columns
+Line Y → Rows
+Relationship → Path
+Circle X, Circle Y → add nodes
+Node → Color/Label
+Dual Axis
+
+#########iris
+✅ 1D
+Species → Color
+Count → Rows
+Bar Chart
+✅ 2D
+Species → Columns
+Sepal Length → Rows
+Bar
+✅ 3D
+Measure Names + Species → Columns
+Petal Width → Rows
+Color → Species
+✅ Multidimensional
+Petal Length → Columns
+Sepal Width → Rows
+Species → Color
+✅ Tree Map
+Show Me → Treemap
+Petal Length → Size
+Petal Width → Color
+Species → Label
